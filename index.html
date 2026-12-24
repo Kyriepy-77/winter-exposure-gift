@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>冬日显影</title><style>html,body{height:100%;margin:0;background:#12121d;color:#f3eade}body{display:grid;place-items:center;font:18px/1.8 KaiTi,serif}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#12121d}p{padding:1rem}</style><p id="msg" role="status">正在打开《冬日显影》…</p><script>
+(async()=>{
+ const token=location.hash.slice(1),msg=document.getElementById('msg');
+ if(!/^[a-zA-Z0-9_-]{43}$/.test(token)){msg.textContent='请使用收到的完整相册链接打开。';return}
+ try {
+ const raw=Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
+ const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+ const chunks=await Promise.all(Array.from({length:39},async(_,i)=>{const r=await fetch('./p'+i+'.bin');if(!r.ok)throw Error();return r.blob()}));
+ const data=new Uint8Array(await new Blob(chunks).arrayBuffer());
+ const page=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12)},key,data.subarray(12));
+ const frame=document.createElement('iframe');frame.allowFullscreen=true;frame.title='冬日显影';frame.src=URL.createObjectURL(new Blob([page],{type:'text/html;charset=UTF-8'}));document.body.append(frame);frame.addEventListener('load',()=>msg.hidden=true);
+ }catch{msg.textContent='相册未能打开。请检查网络，并重新打开收到的完整链接。'}
+})();</script></html>
