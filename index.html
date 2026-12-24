@@ -5,7 +5,7 @@
  try {
  const raw=Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
- const chunks=await Promise.all(Array.from({length:39},async(_,i)=>{const r=await fetch('./edition-fd9ed5bd4ddc/p'+i+'.bin');if(!r.ok)throw Error();return r.blob()}));
+ const chunks=await Promise.all(Array.from({length:39},async(_,i)=>{const r=await fetch('./edition-749991732340/p'+i+'.bin');if(!r.ok)throw Error();return r.blob()}));
  const data=new Uint8Array(await new Blob(chunks).arrayBuffer());
  const page=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12)},key,data.subarray(12));
  const frame=document.createElement('iframe');frame.allowFullscreen=true;frame.title='冬日显影';frame.src=URL.createObjectURL(new Blob([page],{type:'text/html;charset=UTF-8'}));document.body.append(frame);frame.addEventListener('load',()=>msg.hidden=true);
